@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OverpayCalc — Калькулятор ипотеки</title>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  background: #0f172a;
+  color: #e2e8f0;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+section {
+  padding: 60px 0;
+}
+
+h1, h2, h3 {
+  margin-bottom: 20px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 14px 26px;
+  background: #22c55e;
+  color: #000;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: #16a34a;
+}
+
+/* HERO */
+.hero {
+  text-align: center;
+  padding-top: 80px;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  font-size: 36px;
+}
+
+.hero p {
+  margin-bottom: 30px;
+  color: #94a3b8;
+}
+
+/* CARDS */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* CALCULATOR */
+.calculator {
+  background: #1e293b;
+  padding: 30px;
+  border-radius: 12px;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: none;
+}
+
+.result {
+  margin-top: 20px;
+  font-size: 18px;
+}
+
+canvas {
+  margin-top: 20px;
+}
+
+/* FORM */
+.form {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 40px 0;
+  border-top: 1px solid #334155;
+  margin-top: 40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<section class="hero container">
+  <div class="logo">💰 OverpayCalc</div>
+  <h1>Узнай реальную переплату по ипотеке до подписания договора</h1>
+  <p>Рассчитай, сколько ты на самом деле заплатишь банку, и увидь график платежей</p>
+  <a href="#calc" class="btn">Рассчитать переплату</a>
+</section>
+
+<!-- ABOUT -->
+<section class="container">
+  <h2>О проекте</h2>
+  <p>Это интерактивный ипотечный калькулятор с визуализацией.</p>
+  <p>Подходит для тех, кто планирует взять ипотеку или уже платит.</p>
+  <p>Помогает увидеть скрытую переплату, которую банки обычно не акцентируют.</p>
+</section>
+
+<!-- PROBLEM -->
+<section class="container">
+  <h2>Проблема</h2>
+  <p>Большинство людей видят только ежемесячный платёж и не понимают итоговую переплату.</p>
+  <p>Из-за процентов она может достигать 80–120% от суммы кредита.</p>
+  <p>Это создаёт иллюзию «доступной ипотеки» и приводит к ошибкам.</p>
+</section>
+
+<!-- SOLUTION -->
+<section class="container">
+  <h2>Решение</h2>
+  <p>Визуальный калькулятор показывает структуру платежей.</p>
+  <p>Вы увидите, сколько уходит на тело долга и сколько — на проценты.</p>
+  <p>Это помогает выбрать оптимальный срок и снизить переплату.</p>
+</section>
+
+<!-- FOR WHO -->
+<section class="container">
+  <h2>Для кого проект</h2>
+  <div class="cards">
+    <div class="card">Будущие покупатели жилья</div>
+    <div class="card">Семьи с детьми (планирование бюджета)</div>
+    <div class="card">Те, кто рефинансирует ипотеку</div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="container">
+  <h2>Ключевые возможности</h2>
+  <div class="cards">
+    <div class="card">Расчёт переплаты в рублях и процентах</div>
+    <div class="card">Круговая диаграмма: долг vs проценты</div>
+    <div class="card">Ежемесячный платёж</div>
+    <div class="card">Гибкие параметры кредита</div>
+    <div class="card">Наглядная визуализация</div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calc" class="container">
+  <h2>Калькулятор</h2>
+  <div class="calculator">
+
+    <label>Сумма кредита (₽)</label>
+    <input type="number" id="amount" value="3000000">
+
+    <label>Процентная ставка (%)</label>
+    <input type="number" id="rate" value="10">
+
+    <label>Срок (лет)</label>
+    <input type="number" id="years" value="20">
+
+    <button class="btn" onclick="calculate()">Рассчитать</button>
+
+    <div class="result" id="result"></div>
+
+    <canvas id="chart"></canvas>
+
+  </div>
+</section>
+
+<!-- FORM -->
+<section class="container">
+  <h2>Помогите улучшить калькулятор</h2>
+  <p>Пройдите опрос за 1 минуту</p>
+
+  <div class="form">
+    <input placeholder="Ваше имя">
+    <input placeholder="Email">
+    <input placeholder="Какая сумма ипотеки вас интересует?">
+    <a href="#" class="btn">Перейти к опросу</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Контролируйте переплату, а не только платёж</p>
+  <a href="#" class="btn">Пройти опрос</a>
+  <p style="margin-top:20px;">project@overpaycalc.ru</p>
+</footer>
+
+<script>
+let chart;
+
+function calculate() {
+  const amount = parseFloat(document.getElementById('amount').value);
+  const rate = parseFloat(document.getElementById('rate').value) / 100 / 12;
+  const years = parseFloat(document.getElementById('years').value);
+  const months = years * 12;
+
+  const monthly = amount * (rate * Math.pow(1 + rate, months)) / (Math.pow(1 + rate, months) - 1);
+  const total = monthly * months;
+  const overpay = total - amount;
+
+  document.getElementById('result').innerHTML = `
+    Ежемесячный платёж: <b>${monthly.toFixed(0)} ₽</b><br>
+    Переплата: <b>${overpay.toFixed(0)} ₽</b><br>
+    Общая сумма выплат: <b>${total.toFixed(0)} ₽</b>
+  `;
+
+  if (chart) chart.destroy();
+
+  const ctx = document.getElementById('chart').getContext('2d');
+  chart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: ['Тело кредита', 'Проценты'],
+      datasets: [{
+        data: [amount, overpay],
+        backgroundColor: ['#22c55e', '#ef4444']
+      }]
+    }
+  });
+}
+
+// initial
+calculate();
+</script>
+
+</body>
+</html>
